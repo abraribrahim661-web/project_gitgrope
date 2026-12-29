@@ -1,0 +1,6 @@
+export enum AccountType {
+  CUSTOMER = 'CUSTOMER',
+  MERCHANT = 'MERCHANT',
+  DELIVERY_PERSON = 'DELIVERY_PERSON',
+  ADMIN = 'ADMIN',
+}

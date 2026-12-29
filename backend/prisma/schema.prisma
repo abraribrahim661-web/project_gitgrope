@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountType {
+  CUSTOMER
+  MERCHANT
+  DELIVERY_PERSON
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING_REVIEW
+  ACCEPTED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  JAIB_WALLET
+  DIGITAL_WALLET
+  CASH_ON_DELIVERY
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+enum DeliveryStatus {
+  PENDING
+  OUT_FOR_DELIVERY
+  DELIVERED
+}
+
+enum ReadStatus {
+  UNREAD
+  READ
+}
+
+model Account {
+  id           Int         @id @default(autoincrement()) @map("Account_ID")
+  name         String      @map("Name")
+  phone        String      @unique @map("Phone")
+  email        String?     @unique @map("Email")
+  passwordHash String      @map("Password_Hash")
+  accountType  AccountType @map("Account_Type")
+  isActive     Boolean     @default(true) @map("Is_Active")
+
+  addresses      Address[]
+  shoppingCart   ShoppingCart?
+  products       Product[]       @relation("MerchantProducts")
+  customerOrders CustomerOrder[] @relation("CustomerOrders")
+  merchantOrders CustomerOrder[] @relation("MerchantOrders")
+  deliveries     Delivery[]      @relation("DeliveryPersonDeliveries")
+  notifications  Notification[]
+
+  @@map("ACCOUNT")
+}
+
+model Address {
+  id             Int      @id @default(autoincrement()) @map("Address_ID")
+  customerId     Int      @map("Customer_ID")
+  addressDetails String   @map("Address_Details")
+  createdDate    DateTime @default(now()) @map("Created_Date")
+
+  customer Account         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  orders   CustomerOrder[]
+
+  @@map("ADDRESS")
+}
+
+model ShoppingCart {
+  id          Int      @id @default(autoincrement()) @map("Cart_ID")
+  customerId  Int      @unique @map("Customer_ID")
+  createdDate DateTime @default(now()) @map("Created_Date")
+
+  customer Account    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  items    CartItem[]
+
+  @@map("SHOPPING_CART")
+}
+
+model CartItem {
+  id        Int @id @default(autoincrement()) @map("Cart_Item_ID")
+  cartId    Int @map("Cart_ID")
+  productId Int @map("Product_ID")
+  quantity  Int @map("Quantity")
+
+  cart    ShoppingCart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+  @@map("CART_ITEM")
+}
+
+model Category {
+  id           Int    @id @default(autoincrement()) @map("Category_ID")
+  categoryName String @unique @map("Category_Name")
+
+  products Product[]
+
+  @@map("CATEGORY")
+}
+
+model Product {
+  id                Int     @id @default(autoincrement()) @map("Product_ID")
+  merchantId        Int     @map("Merchant_ID")
+  categoryId        Int     @map("Category_ID")
+  productName       String  @map("Product_Name")
+  image             String? @map("Image")
+  price             Decimal @db.Decimal(10, 2) @map("Price")
+  availableQuantity Int     @map("Available_Quantity")
+
+  merchant     Account       @relation("MerchantProducts", fields: [merchantId], references: [id], onDelete: Cascade)
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  cartItems    CartItem[]
+  orderDetails OrderDetail[]
+
+  @@map("PRODUCT")
+}
+
+model CustomerOrder {
+  id              Int         @id @default(autoincrement()) @map("Order_ID")
+  customerId      Int         @map("Customer_ID")
+  merchantId      Int         @map("Merchant_ID")
+  addressId       Int         @map("Address_ID")
+  orderDate       DateTime    @default(now()) @map("Order_Date")
+  orderStatus     OrderStatus @default(PENDING_REVIEW) @map("Order_Status")
+  orderTotal      Decimal     @db.Decimal(10, 2) @map("Order_Total")
+  rejectionReason String?     @map("Rejection_Reason")
+
+  customer      Account        @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: Restrict)
+  merchant      Account        @relation("MerchantOrders", fields: [merchantId], references: [id], onDelete: Restrict)
+  address       Address        @relation(fields: [addressId], references: [id], onDelete: Restrict)
+  orderDetails  OrderDetail[]
+  payment       Payment?
+  delivery      Delivery?
+  notifications Notification[]
+
+  @@map("CUSTOMER_ORDER")
+}
+
+model OrderDetail {
+  id        Int     @id @default(autoincrement()) @map("Order_Detail_ID")
+  orderId   Int     @map("Order_ID")
+  productId Int     @map("Product_ID")
+  quantity  Int     @map("Quantity")
+  unitPrice Decimal @db.Decimal(10, 2) @map("Unit_Price")
+
+  order   CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@map("ORDER_DETAIL")
+}
+
+model Payment {
+  id            Int           @id @default(autoincrement()) @map("Payment_ID")
+  orderId       Int           @unique @map("Order_ID")
+  amount        Decimal       @db.Decimal(10, 2) @map("Amount")
+  paymentMethod PaymentMethod @map("Payment_Method")
+  paymentStatus PaymentStatus @default(PENDING) @map("Payment_Status")
+
+  order CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("PAYMENT")
+}
+
+model Delivery {
+  id               Int            @id @default(autoincrement()) @map("Delivery_ID")
+  orderId          Int            @unique @map("Order_ID")
+  deliveryPersonId Int?           @map("Delivery_Person_ID")
+  deliveryStatus   DeliveryStatus @default(PENDING) @map("Delivery_Status")
+  deliveryDate     DateTime?      @map("Delivery_Date")
+
+  order          CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  deliveryPerson Account?      @relation("DeliveryPersonDeliveries", fields: [deliveryPersonId], references: [id], onDelete: SetNull)
+
+  @@map("DELIVERY")
+}
+
+model Notification {
+  id               Int        @id @default(autoincrement()) @map("Notification_ID")
+  customerId       Int        @map("Customer_ID")
+  orderId          Int        @map("Order_ID")
+  message          String     @map("Message")
+  notificationDate DateTime   @default(now()) @map("Notification_Date")
+  readStatus       ReadStatus @default(UNREAD) @map("Read_Status")
+
+  customer Account       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  order    CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("NOTIFICATION")
+}
