@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+
+# Test output
+coverage/
+
+# Logs
+*.log
+
+# Prisma generated client artifacts (if custom output used)
+backend/prisma/dev.db*
+
+# Editor files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db

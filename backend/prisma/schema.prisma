@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountType {
+  CUSTOMER
+  MERCHANT
+  DELIVERY_PERSON
+  ADMIN
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum PaymentMethod {
+  JEEB
+  CASH_KURAIMI
+  ONE_CASH
+  FLOOSAK
+}
+
+enum OrderStatus {
+  PENDING_REVIEW
+  ACCEPTED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+model Account {
+  id                   Int                  @id @default(autoincrement()) @map("Account_ID")
+  name                 String               @map("Name")
+  phone                String               @unique @map("Phone")
+  email                String?              @unique @map("Email")
+  passwordHash         String               @map("Password_Hash")
+  accountType          AccountType          @default(CUSTOMER) @map("Account_Type")
+  createdAt            DateTime             @default(now()) @map("Created_At")
+  refreshTokens        RefreshToken[]
+  customerOrders       CustomerOrder[]      @relation("CustomerOrders")
+  merchantOrders       CustomerOrder[]      @relation("MerchantOrders")
+  deliveryOrders       CustomerOrder[]      @relation("DeliveryOrders")
+  statusHistoryChanges OrderStatusHistory[]
+
+  @@map("ACCOUNT")
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement()) @map("Refresh_Token_ID")
+  accountId Int       @map("Account_ID")
+  tokenHash String    @unique @map("Token_Hash")
+  expiresAt DateTime  @map("Expires_At")
+  revokedAt DateTime? @map("Revoked_At")
+  createdAt DateTime  @default(now()) @map("Created_At")
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("REFRESH_TOKEN")
+}
+
+model CustomerOrder {
+  id               Int                  @id @default(autoincrement()) @map("Order_ID")
+  orderNumber      String               @unique @map("Order_Number")
+  customerId       Int                  @map("Customer_ID")
+  merchantId       Int                  @map("Merchant_ID")
+  deliveryPersonId Int?                 @map("Delivery_Person_ID")
+  addressDetails   String               @map("Address_Details")
+  district         String               @default("صنعاء - حي الدائري") @map("District")
+  orderDate        DateTime             @default(now()) @map("Order_Date")
+  orderStatus      OrderStatus          @default(PENDING_REVIEW) @map("Order_Status")
+  orderTotal       Decimal              @map("Order_Total") @db.Decimal(12, 2)
+  deliveryFee      Decimal              @default(0) @map("Delivery_Fee") @db.Decimal(12, 2)
+  rejectionReason  String?              @map("Rejection_Reason")
+  updatedAt        DateTime             @updatedAt @map("Updated_At")
+  customer         Account              @relation("CustomerOrders", fields: [customerId], references: [id])
+  merchant         Account              @relation("MerchantOrders", fields: [merchantId], references: [id])
+  deliveryPerson   Account?             @relation("DeliveryOrders", fields: [deliveryPersonId], references: [id])
+  items            OrderDetail[]
+  payments         Payment[]
+  statusHistory    OrderStatusHistory[]
+
+  @@index([customerId])
+  @@index([merchantId])
+  @@index([deliveryPersonId])
+  @@index([orderStatus])
+  @@map("CUSTOMER_ORDER")
+}
+
+model OrderDetail {
+  id           Int           @id @default(autoincrement()) @map("Order_Detail_ID")
+  orderId      Int           @map("Order_ID")
+  productName  String        @map("Product_Name")
+  categoryName String        @default("عام") @map("Category_Name")
+  unitSpec     String        @default("وحدة") @map("Unit_Spec")
+  quantity     Int           @map("Quantity")
+  unitPrice    Decimal       @map("Unit_Price") @db.Decimal(12, 2)
+  order        CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("ORDER_DETAIL")
+}
+
+model Payment {
+  id              Int           @id @default(autoincrement()) @map("Payment_ID")
+  orderId         Int           @map("Order_ID")
+  amount          Decimal       @map("Amount") @db.Decimal(12, 2)
+  paymentMethod   PaymentMethod @map("Payment_Method")
+  walletPhone     String        @map("Wallet_Phone")
+  transactionRef  String        @unique @map("Transaction_Ref")
+  paymentStatus   PaymentStatus @default(PENDING) @map("Payment_Status")
+  providerMessage String?       @map("Provider_Message")
+  verifiedAt      DateTime?     @map("Verified_At")
+  createdAt       DateTime      @default(now()) @map("Created_At")
+  updatedAt       DateTime      @updatedAt @map("Updated_At")
+  order           CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([paymentStatus])
+  @@map("PAYMENT")
+}
+
+model OrderStatusHistory {
+  id                 Int           @id @default(autoincrement()) @map("History_ID")
+  orderId            Int           @map("Order_ID")
+  status             OrderStatus   @map("Order_Status")
+  note               String?       @map("Note")
+  changedByAccountId Int?          @map("Changed_By_Account_ID")
+  createdAt          DateTime      @default(now()) @map("Created_At")
+  order              CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  changedBy          Account?      @relation(fields: [changedByAccountId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+  @@map("ORDER_STATUS_HISTORY")
+}
