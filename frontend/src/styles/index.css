@@ -1,0 +1,92 @@
+:root {
+  color-scheme: light;
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background-color: #f6f8fa;
+  color: #1f2937;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background-color: #0f766e;
+  color: #ffffff;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.branch-badge {
+  font-family: monospace;
+  font-size: 0.85rem;
+  background-color: rgba(255, 255, 255, 0.16);
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+}
+
+.app-main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+
+.foundation-card {
+  max-width: 720px;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.foundation-card h1 {
+  margin-top: 0;
+  font-size: 1.4rem;
+  color: #0f766e;
+}
+
+.scope-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.scope-item {
+  border: 1px solid #d1fae5;
+  background-color: #ecfdf5;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.scope-item h2 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+  color: #065f46;
+}
+
+.scope-item p {
+  margin: 0;
+  font-size: 0.9rem;
+}
