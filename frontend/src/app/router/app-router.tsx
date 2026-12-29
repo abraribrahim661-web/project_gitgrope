@@ -3,6 +3,7 @@ import { ProtectedRoute } from '../../features/authentication/components/protect
 import { DashboardPage } from '../../features/authentication/pages/dashboard-page';
 import { LoginPage } from '../../features/authentication/pages/login-page';
 import { RegisterPage } from '../../features/authentication/pages/register-page';
+import { PaymentPage } from '../../features/payments/pages/payment-page';
 
 export function AppRouter() {
   return (
@@ -15,6 +16,14 @@ export function AppRouter() {
           element={
             <ProtectedRoute>
               <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/payments"
+          element={
+            <ProtectedRoute>
+              <PaymentPage />
             </ProtectedRoute>
           }
         />
