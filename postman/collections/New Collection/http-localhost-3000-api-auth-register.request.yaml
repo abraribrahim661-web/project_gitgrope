@@ -1,19 +1,19 @@
 $kind: http-request
 name: http://localhost:3000/api/auth/register
 description: ""
-url: http://localhost:3000/api/auth/register
-method: POST
+url: http://localhost:3000/api/merchant/orders
+method: GET
 body:
   type: json
   content: "{\r
 
-    \  \"name\": \"أبرار\",\r
+    \  \"identifier\": \"777987654\",\r
 
-    \  \"phone\": \"777123456\",\r
-
-    \  \"email\": \"abrar@gmail.com\",\r
-
-    \  \"password\": \"it@123\"\r
+    \  \"password\": \"Customer@123\"\r
 
     }\r\n"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_02i0}}"
 order: 1000
