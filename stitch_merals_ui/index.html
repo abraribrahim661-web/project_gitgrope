@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar"><head><meta charset="utf-8"/><title>مرسال — البحث عن المنتجات</title><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed": "#2b1700", "primary": "#006b46", "surface-container": "#e9edff", "on-secondary": "#ffffff", "on-primary-container": "#fdfffb", "on-surface": "#141b2b", "on-tertiary": "#ffffff", "on-primary": "#ffffff", "primary-fixed": "#93f6c3", "surface-container-lowest": "#ffffff", "secondary": "#476556", "primary-container": "#16865b", "on-tertiary-fixed-variant": "#673d00", "on-primary-fixed-variant": "#005235", "inverse-primary": "#77daa8", "tertiary-container": "#a86600", "error": "#ba1a1a", "surface-bright": "#f9f9ff", "on-error": "#ffffff", "on-error-container": "#93000a", "surface-dim": "#d3daef", "tertiary-fixed-dim": "#ffb869", "inverse-surface": "#293040", "surface": "#f9f9ff", "surface-variant": "#dce2f7", "primary-fixed-dim": "#77daa8", "secondary-fixed-dim": "#adcebc", "on-secondary-fixed": "#022015", "inverse-on-surface": "#edf0ff", "outline": "#6e7a72", "outline-variant": "#bdcac0", "tertiary-fixed": "#ffdcbb", "on-primary-fixed": "#002113", "secondary-fixed": "#c9ead7", "surface-container-highest": "#dce2f7", "surface-tint": "#006c47", "error-container": "#ffdad6", "surface-container-low": "#f1f3ff", "on-tertiary-container": "#fffeff", "background": "#f9f9ff", "on-background": "#141b2b", "on-secondary-fixed-variant": "#304d3f", "surface-container-high": "#e1e8fd", "on-secondary-container": "#4b695a", "secondary-container": "#c6e7d4", "on-surface-variant": "#3e4942", "tertiary": "#865100" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xs": "0.25rem", "space-lg": "1.5rem", "gutter-mobile": "0.75rem", "space-md": "1rem", "gutter": "1rem", "margin": "2rem", "space-xl": "2rem", "space-2xl": "3rem", "margin-mobile": "1rem", "space-sm": "0.5rem" }, "fontFamily": { "headline-sm": ["IBM Plex Sans"], "label-lg": ["IBM Plex Sans"], "body-lg": ["IBM Plex Sans"], "display-lg-mobile": ["IBM Plex Sans"], "headline-lg": ["IBM Plex Sans"], "body-md": ["IBM Plex Sans"], "label-sm": ["IBM Plex Sans"], "body-sm": ["IBM Plex Sans"], "display-lg": ["IBM Plex Sans"], "headline-md": ["IBM Plex Sans"], "label-md": ["IBM Plex Sans"], "headline-lg-mobile": ["IBM Plex Sans"] }, "fontSize": { "headline-sm": ["17px", {"lineHeight": "24px", "fontWeight": "600"}], "label-lg": ["14px", {"lineHeight": "20px", "fontWeight": "600"}], "body-lg": ["16px", {"lineHeight": "26px", "fontWeight": "400"}], "display-lg-mobile": ["28px", {"lineHeight": "38px", "fontWeight": "700"}], "headline-lg": ["26px", {"lineHeight": "36px", "fontWeight": "600"}], "body-md": ["14px", {"lineHeight": "22px", "fontWeight": "400"}], "label-sm": ["10px", {"lineHeight": "14px", "fontWeight": "600"}], "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}], "display-lg": ["36px", {"lineHeight": "48px", "fontWeight": "700"}], "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}], "label-md": ["12px", {"lineHeight": "16px", "fontWeight": "500"}], "headline-lg-mobile": ["22px", {"lineHeight": "32px", "fontWeight": "600"}] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;font-family:'IBM Plex Sans',sans-serif;-webkit-tap-highlight-color:transparent;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin-mobile flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm"><span class="material-symbols-outlined text-[20px]">local_mall</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface">بحث المنتجات</span><div class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span class="font-label-sm text-label-sm text-secondary">صنعاء - الدائري</span></div></div></div><div class="flex items-center gap-space-xs"><button aria-label="التنبيهات" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-20 bg-surface min-h-screen"><div class="flex flex-col w-full pb-6 px-margin-mobile gap-y-space-md">
+<!-- Interactive Search Hero & Filter Controls -->
+<section class="flex flex-col gap-y-space-xs pt-space-xs">
+<div class="flex items-center gap-space-xs w-full">
+<!-- Search Input Container -->
+<div class="relative flex-1 flex items-center bg-surface-container-low rounded-xl px-3 py-1 shadow-sm transition-all focus-within:bg-surface-container-lowest focus-within:shadow-md">
+<span class="text-primary flex items-center justify-center shrink-0 ml-2">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<circle cx="11" cy="11" r="8"></circle>
+<line x1="21" x2="16.65" y1="21" y2="16.65"></line>
+</svg>
+</span>
+<input autocomplete="off" class="w-full bg-transparent py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none" id="search-input" placeholder="ابحث عن منتج، خضروات، بقالة، علامة تجارية..." type="text" value="أرز"/>
+<button aria-label="مسح حقل البحث" class="p-1 rounded-full text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center" id="clear-search-btn" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<line x1="18" x2="6" y1="6" y2="18"></line>
+<line x1="6" x2="18" y1="6" y2="18"></line>
+</svg>
+</button>
+</div>
+<!-- Advanced Filter Trigger Button -->
+<button aria-label="تصفية متقدمة" class="h-12 w-12 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition-transform" id="filter-toggle-btn" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+</svg>
+</button>
+</div>
+<!-- Active Delivery Zone Badge (Al-Dairi specific) -->
+<div class="flex items-center justify-between px-1 text-secondary">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm">بحث مفهرس حسب وفرة مخازن الدائري (صنعاء)</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold">توصيل فوري خلال 35 دقيقة</span>
+</div>
+</section>
+<!-- Live Instant Match Featured Card -->
+<section class="flex flex-col gap-y-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">أفضل تطابق مباشر</h2>
+</div>
+<span class="font-label-sm text-label-sm text-primary-container bg-secondary-fixed/50 px-2 py-0.5 rounded-full font-medium">متوفر الآن</span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-3 shadow-sm flex items-center gap-space-sm">
+<div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A pristine premium 5kg burlap sack of aged Indian Basmati rice with elegant gold Arabic script, placed on a clean studio surface with soft natural green kitchen morning light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlY9tUiJqSR0Z5N2AD8jifuVEmALOltCGe20Sb5crryVTaNfiU91H-dKpK32BYQgIbV7ZJqaBFa2ItxecrSf6BiQfPKHR5eOTOqu6yR4olWL1h2rFxrSoEx00uSjAorlOrzrVqA_thbtHG0epmRK7sqQ64apJAEnoCyFaqn1eVECm_GfwhdQvzhcCC5QE4BE7o_ghHPjg6BO41RzLda2ZIETw4uGRHu-xzYkiNNeTV"/>
+<div class="absolute top-1 right-1 bg-primary text-on-primary text-[10px] font-label-sm px-1 rounded">درجة 1</div>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-start justify-between gap-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate">أرز بسمتي بنجابي فاخر</h3>
+<span class="font-label-sm text-label-sm text-secondary bg-surface-container-high px-1.5 py-0.5 rounded shrink-0">5 كجم</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-0.5">الحبوب والمواد الأساسية • منقى ومعقم</p>
+<div class="flex items-center justify-between mt-2">
+<div class="flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md text-primary font-bold">4,850</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">ر.ي</span>
+</div>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container text-label-md font-label-md shadow-sm active:scale-95 transition-all" onclick="this.classList.toggle('bg-primary-container'); this.classList.toggle('bg-secondary');" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24">
+<line x1="12" x2="12" y1="5" y2="19"></line>
+<line x1="5" x2="19" y1="12" y2="12"></line>
+</svg>
+<span>إضافة</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Live Suggested Products Stream -->
+<section class="flex flex-col gap-y-2">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">اقتراحات سريعة لـ "أرز"</h2>
+<span class="font-label-md text-label-md text-secondary">3 أصناف مطابقة</span>
+</div>
+<div class="flex flex-col gap-y-2">
+<!-- Item 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-2.5 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-12 h-12 rounded-lg bg-surface-container-low shrink-0 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Packaged premium long-grain white Egyptian rice in clear sealed packaging, studio product photography on light clean background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxmIzIKTtBU8EvftnE85qnMSUoxsKewQPtQ929pKEuMAmM7Zn3azg7lfhAvnpUk1RB4dSroh-B-_rlghYTzmcAPFxTBeQj8T_J4jywrX9CO-XkByFzBeYWRWpmhxhf8sg1iOP2rL8eA1CdtXhAlJ2M6wNW9QQwVKXS3LqfIcoyppIX2hWR0HkkDAsQzxBgNro8BGFfg206EiRgiZ7qjqYArCKohzdQQt98e5OtCwg-"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface truncate">أرز مصري لؤلؤة النيل</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">الحبوب والمواد الأساسية (1 كجم)</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="text-left">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">950</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">ر.ي</span>
+</div>
+<button aria-label="إضافة سريعة" class="w-9 h-9 rounded-lg bg-surface-container-high text-primary flex items-center justify-center active:scale-95 transition-transform" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24">
+<line x1="12" x2="12" y1="5" y2="19"></line>
+<line x1="5" x2="19" y1="12" y2="12"></line>
+</svg>
+</button>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-2.5 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-12 h-12 rounded-lg bg-surface-container-low shrink-0 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Organic brown whole grain rice bag displayed aesthetically with warm earthy tone elements and healthy breakfast pantry concept" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBE0nGKfO98b6HmDWKJW19HD5jKggNhy7UHuc02vcxi9Zs5KWeUuJfFLD3zKLkOyMEC9pzVPQnXb0d0iT1qt-yfl4WFb0Blnl0QIFy9wjYx4WNdLDrIVloWGM1ZblZoj_iTgp7k2ZOSRy9ZnqPUJMAX7qHs1qFytB9MuNqAkwxU5Vq1dyY2iOMndVWltA-mrTCojBvCvltX6D_XPxP-gAsi-HJZ-0kZFwZwkfJecdFP"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface truncate">أرز بني صحي كامل الحبة</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">الحبوب والمواد الأساسية (2 كجم)</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="text-left">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">2,100</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">ر.ي</span>
+</div>
+<button aria-label="إضافة سريعة" class="w-9 h-9 rounded-lg bg-surface-container-high text-primary flex items-center justify-center active:scale-95 transition-transform" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24">
+<line x1="12" x2="12" y1="5" y2="19"></line>
+<line x1="5" x2="19" y1="12" y2="12"></line>
+</svg>
+</button>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-2.5 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-12 h-12 rounded-lg bg-surface-container-low shrink-0 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Golden Sella aromatic basmati rice package, sharp modern packaging photo against crisp clean studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADUySkptVWSbBTKF5_q8FB1ijz8Io3B04gCtu9gEahOrtsckc962rdjDTqB1xpRzUyoORMqQaVTwkMHw6nyuTTgKZnbYVssnuKb7EYGVwqGhMmxdChtJyT89eXqElnYlaPJ3_0k9NylKiYa5Mc-EeblwolL3wT8MiPSSsqiovqi3sLAolHmUB13zcmqHeE2RUH_N-tRNoI_RchZiIp8RtqpBvJtVkZnxUrKxD7Y4D8"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface truncate">أرز سيلا هندي ذهبي</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">الحبوب والمواد الأساسية (10 كجم)</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="text-left">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">8,900</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">ر.ي</span>
+</div>
+<button aria-label="إضافة سريعة" class="w-9 h-9 rounded-lg bg-surface-container-high text-primary flex items-center justify-center active:scale-95 transition-transform" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24">
+<line x1="12" x2="12" y1="5" y2="19"></line>
+<line x1="5" x2="19" y1="12" y2="12"></line>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Popular Searches in Al-Dairi -->
+<section class="flex flex-col gap-y-2">
+<div class="flex items-center gap-1.5">
+<svg class="w-4 h-4 text-tertiary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+</svg>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">الشائع في حي الدائري</h2>
+</div>
+<div class="flex flex-wrap gap-2">
+<button class="popular-tag flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md active:bg-primary active:text-on-primary transition-colors" type="button">
+<span>أرز بسمتي</span>
+<span class="text-primary font-bold">↗</span>
+</button>
+<button class="popular-tag flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md active:bg-primary active:text-on-primary transition-colors" type="button">
+<span>طماطم بلدي</span>
+<span class="text-primary font-bold">↗</span>
+</button>
+<button class="popular-tag flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md active:bg-primary active:text-on-primary transition-colors" type="button">
+<span>سكر برازيلي</span>
+<span class="text-primary font-bold">↗</span>
+</button>
+<button class="popular-tag flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md active:bg-primary active:text-on-primary transition-colors" type="button">
+<span>زيت طبخ نقي</span>
+<span class="text-primary font-bold">↗</span>
+</button>
+<button class="popular-tag flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md active:bg-primary active:text-on-primary transition-colors" type="button">
+<span>زبادي طازج</span>
+<span class="text-primary font-bold">↗</span>
+</button>
+<button class="popular-tag flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md active:bg-primary active:text-on-primary transition-colors" type="button">
+<span>بيض مزارع كرتون</span>
+<span class="text-primary font-bold">↗</span>
+</button>
+</div>
+</section>
+<!-- Recent Searches History -->
+<section class="flex flex-col gap-y-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<svg class="w-4 h-4 text-secondary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<polyline points="12 6 12 12 16 14"></polyline>
+</svg>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">عمليات البحث الأخيرة</h2>
+</div>
+<button class="font-label-sm text-label-sm text-secondary hover:text-error transition-colors" id="clear-all-history" type="button">
+        مسح الكل
+      </button>
+</div>
+<div class="flex flex-col gap-y-1.5" id="history-container">
+<!-- History item 1 -->
+<div class="history-item flex items-center justify-between bg-surface-container-low px-3 py-2 rounded-lg transition-all">
+<div class="flex items-center gap-2 cursor-pointer flex-1">
+<svg class="w-4 h-4 text-on-surface-variant/60" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<polyline points="1 4 1 10 7 10"></polyline>
+<path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+</svg>
+<span class="font-body-md text-body-md text-on-surface">أرز أبيض درجة أولى</span>
+</div>
+<button aria-label="حذف من السجل" class="delete-history-btn p-1 text-on-surface-variant hover:text-error transition-colors rounded-full" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<line x1="18" x2="6" y1="6" y2="18"></line>
+<line x1="6" x2="18" y1="6" y2="18"></line>
+</svg>
+</button>
+</div>
+<!-- History item 2 -->
+<div class="history-item flex items-center justify-between bg-surface-container-low px-3 py-2 rounded-lg transition-all">
+<div class="flex items-center gap-2 cursor-pointer flex-1">
+<svg class="w-4 h-4 text-on-surface-variant/60" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<polyline points="1 4 1 10 7 10"></polyline>
+<path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+</svg>
+<span class="font-body-md text-body-md text-on-surface">زيت نقي دوار الشمس</span>
+</div>
+<button aria-label="حذف من السجل" class="delete-history-btn p-1 text-on-surface-variant hover:text-error transition-colors rounded-full" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<line x1="18" x2="6" y1="6" y2="18"></line>
+<line x1="6" x2="18" y1="6" y2="18"></line>
+</svg>
+</button>
+</div>
+</div>
+</section>
+<!-- Payment Guarantee Banner: Jeeb Wallet Only -->
+<section class="bg-surface-container rounded-xl p-3 flex items-center justify-between mt-1 shadow-sm">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<rect height="16" rx="2" width="20" x="2" y="4"></rect>
+<path d="M6 10h.01"></path>
+<path d="M18 14h.01"></path>
+</svg>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">دفع فوري عبر محفظة جيب</span>
+<span class="font-body-sm text-body-sm text-secondary">معتمد ومضمون 100% دون تداول نقدي</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px]">verified_user</span>
+</section>
+</div>
+<script>
+  // Client-side interactions for Catalog Search screen
+  document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('search-input');
+    const clearBtn = document.getElementById('clear-search-btn');
+    const historyContainer = document.getElementById('history-container');
+    const clearAllHistory = document.getElementById('clear-all-history');
+    const deleteButtons = document.querySelectorAll('.delete-history-btn');
+    const popularTags = document.querySelectorAll('.popular-tag');
+
+    // Clear search input
+    if (clearBtn && searchInput) {
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchInput.focus();
+      });
+    }
+
+    // Delete single history row
+    deleteButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const row = btn.closest('.history-item');
+        if (row) {
+          row.style.opacity = '0';
+          setTimeout(() => row.remove(), 150);
+        }
+      });
+    });
+
+    // Clear all history rows
+    if (clearAllHistory && historyContainer) {
+      clearAllHistory.addEventListener('click', () => {
+        historyContainer.innerHTML = `
+          <div class="text-center py-3 text-on-surface-variant font-body-sm">
+            تم مسح سجل البحث بالكامل
+          </div>
+        `;
+      });
+    }
+
+    // Populate search with popular tag
+    popularTags.forEach(tag => {
+      tag.addEventListener('click', () => {
+        const text = tag.querySelector('span:first-child')?.innerText;
+        if (text && searchInput) {
+          searchInput.value = text;
+          searchInput.focus();
+        }
+      });
+    });
+  });
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-4px_16px_rgba(17,24,39,0.05)]" data-active-classes="text-primary-container font-semibold"><div class="flex justify-around items-center h-16 px-space-xs"><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-12 text-on-surface-variant hover:text-primary-container transition-colors" data-path="home-feed" href="#"><span class="material-symbols-outlined text-[22px]">home</span><span class="font-label-sm text-label-sm">الرئيسية</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-12 text-on-surface-variant hover:text-primary-container transition-colors" data-path="food-categories" href="#"><span class="material-symbols-outlined text-[22px]">category</span><span class="font-label-sm text-label-sm">الأقسام</span></a><a aria-current="page" class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-12 transition-colors text-primary-container font-semibold" data-path="catalog-search" href="#"><span class="material-symbols-outlined text-[22px]">search</span><span class="font-label-sm text-label-sm">البحث</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-12 text-on-surface-variant hover:text-primary-container transition-colors relative" data-path="shopping-cart" href="#"><span class="material-symbols-outlined text-[22px]">shopping_cart</span><span class="font-label-sm text-label-sm">السلة</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-12 text-on-surface-variant hover:text-primary-container transition-colors" data-path="customer-profile" href="#"><span class="material-symbols-outlined text-[22px]">person</span><span class="font-label-sm text-label-sm">حسابي</span></a></div></nav></body></html>

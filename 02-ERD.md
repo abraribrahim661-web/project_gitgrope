@@ -1,5 +1,5 @@
 # مخطط الكيانات والعلاقات (ERD)
-## منصة كل احتياجات بيتك تصل إلى بابك
+##مرسال
 
 ```mermaid
 erDiagram
@@ -84,7 +84,7 @@ erDiagram
 
     NOTIFICATION {
         int Notification_ID PK
-        int Customer_ID FK
+        int Recipient_ID FK
         int Order_ID FK
         string Message
         date Notification_Date
@@ -105,7 +105,7 @@ erDiagram
     CUSTOMER_ORDER ||--o| PAYMENT : "له عملية دفع"
     CUSTOMER_ORDER ||--o| DELIVERY : "له عملية توصيل"
     ACCOUNT ||--o{ DELIVERY : "مسؤول التوصيل ينفذ"
-    ACCOUNT ||--o{ NOTIFICATION : "يتلقى"
+    ACCOUNT ||--o{ NOTIFICATION : "المستلم"
     CUSTOMER_ORDER ||--o{ NOTIFICATION : "ينتج عنه"
 ```
 
@@ -119,3 +119,4 @@ erDiagram
 7. `Delivery_Person_ID` يشير إلى حساب مسؤول التوصيل في `ACCOUNT`، ويُميّز نوعه من خلال `Account_Type`.
 8. أضيف `Address_ID` إلى الطلب لربط الطلب بعنوان التوصيل الذي يحدده العميل، وهو مطلوب في تدفق إنشاء الطلب في SRS.
 9. حقول الكيانات مأخوذة من المخطط المرفق ومتطلبات SRS؛ الحقول الإضافية غير المذكورة صراحةً في SRS لم تُضف إلا عند الحاجة لتمثيل علاقة أو مفتاح أجنبي.
+10. `Recipient_ID` يربط الإشعار بأي حساب مستلم (عميل أو تاجر أو مندوب)، وليس بالعميل فقط.

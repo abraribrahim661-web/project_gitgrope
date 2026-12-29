@@ -1,0 +1,234 @@
+{
+  "info": {
+    "_postman_id": "d4105ae2-b69d-4c3b-8ed2-a4720adbc85a",
+    "name": "Mersal REST API",
+    "description": "Local Mersal customer, merchant, COD and delivery API checks. Use Mersal Local environment. Run customer and merchant workflow requests in order; admin/delivery requests need provisioned tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "customerPhone", "value": "777000000" },
+    { "key": "merchantPhone", "value": "777111111" },
+    { "key": "demoPassword", "value": "MersalDemoPass123" }
+  ],
+  "item": [
+    {
+      "name": "Public catalog",
+      "item": [
+        {
+          "name": "List categories",
+          "request": { "method": "GET", "url": "{{baseUrl}}/products/categories" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('categories return 200', () => pm.response.to.have.status(200));", "pm.test('category list is an array', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }]
+        },
+        {
+          "name": "List active products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/products" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript",           "exec": ["pm.test('catalog returns 200', () => pm.response.to.have.status(200));", "pm.test('catalog response is an array', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }]
+        },
+        {
+          "name": "Filter products by category",
+          "request": { "method": "GET", "url": "{{baseUrl}}/products?categoryId=1" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('category filtering returns 200', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Prepare seeded merchant product",
+      "item": [
+        {
+          "name": "Login merchant for product selection",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"identifier\":\"{{merchantPhone}}\",\"password\":\"{{demoPassword}}\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('merchant login succeeds', () => pm.response.to.have.status(201));", "pm.environment.set('merchantToken', pm.response.json().accessToken);"] } }]
+        },
+        {
+          "name": "Select an available product owned by merchant",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{merchantToken}}" }], "url": "{{baseUrl}}/products/mine" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('merchant products return 200', () => pm.response.to.have.status(200));", "const product = pm.response.json().find((entry) => entry.isActive && entry.availableQuantity > 0);", "pm.test('merchant has an active in-stock product', () => pm.expect(product).to.exist);", "if (product) pm.environment.set('productId', product.id);"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Customer flow",
+      "item": [
+        {
+          "name": "Login customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"identifier\":\"{{customerPhone}}\",\"password\":\"{{demoPassword}}\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('customer login succeeds', () => pm.response.to.have.status(201));", "const body = pm.response.json();", "pm.environment.set('customerToken', body.accessToken);", "pm.environment.set('addressId', body.user.addresses[0].id);"] } }]
+        },
+        {
+          "name": "Read customer cart",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/cart" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('customer cart is readable', () => pm.response.to.have.status(200));", "pm.test('cart includes server total', () => pm.expect(pm.response.json()).to.have.property('total'));"] } }]
+        },
+        {
+          "name": "Add product to cart",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"productId\":{{productId}},\"quantity\":1}" },
+            "url": "{{baseUrl}}/cart/items"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('product added to cart', () => pm.response.to.have.status(201));", "const cart = pm.response.json();", "const item = cart.items.find((entry) => entry.productId === Number(pm.environment.get('productId')));", "pm.test('cart item was returned', () => pm.expect(item).to.exist);", "if (item) pm.environment.set('cartItemId', item.id);"] } }]
+        },
+        {
+          "name": "Change cart quantity",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"quantity\":2}" },
+            "url": "{{baseUrl}}/cart/items/{{cartItemId}}"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('cart quantity updated', () => pm.response.to.have.status(200));", "const item = pm.response.json().items.find((entry) => entry.id === Number(pm.environment.get('cartItemId')));", "pm.test('quantity persisted', () => pm.expect(item.quantity).to.eql(2));"] } }]
+        },
+        {
+          "name": "Delete cart item",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/cart/items/{{cartItemId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('cart item can be deleted', () => pm.response.to.have.status(200));", "pm.test('deleted item is not in cart', () => pm.expect(pm.response.json().items.some((entry) => entry.id === Number(pm.environment.get('cartItemId')))).to.eql(false));"] } }]
+        },
+        {
+          "name": "Add order item after delete test",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"productId\":{{productId}},\"quantity\":1}" },
+            "url": "{{baseUrl}}/cart/items"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('order item added to cart', () => pm.response.to.have.status(201));", "const cart = pm.response.json();", "const item = cart.items.find((entry) => entry.productId === Number(pm.environment.get('productId')));", "pm.test('order item exists', () => pm.expect(item).to.exist);", "if (item) pm.environment.set('cartItemId', item.id);"] } }]
+        },
+        {
+          "name": "Create order with COD",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"addressId\":{{addressId}}}" },
+            "url": "{{baseUrl}}/orders"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('order created', () => pm.response.to.have.status(201));", "const orders = pm.response.json();", "pm.test('at least one merchant order returned', () => pm.expect(orders.length).to.be.greaterThan(0));", "const order = orders[0];", "pm.environment.set('orderId', order.id);", "pm.test('order has unique number', () => pm.expect(order.orderNumber).to.match(/^MRS-/));", "pm.test('COD payment pending', () => pm.expect(order.payments[0].paymentMethod).to.eql('CASH_ON_DELIVERY'));", "pm.environment.unset('cartItemId');"] } }]
+        },
+        {
+          "name": "Retry COD payment idempotently",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"orderId\":{{orderId}},\"method\":\"CASH_ON_DELIVERY\"}" },
+            "url": "{{baseUrl}}/payments"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('COD retry returns 201', () => pm.response.to.have.status(201));", "pm.environment.set('paymentId', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "List customer orders",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/orders/customer" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('customer orders return 200', () => pm.response.to.have.status(200));", "pm.test('new order appears in history', () => pm.expect(pm.response.json().some((order) => order.id === Number(pm.environment.get('orderId')))).to.eql(true));"] } }]
+        },
+        {
+          "name": "Read notifications",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/notifications" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('notifications return 200', () => pm.response.to.have.status(200));", "pm.test('notification response is an array', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Merchant flow",
+      "item": [
+        {
+          "name": "Login merchant",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"identifier\":\"{{merchantPhone}}\",\"password\":\"{{demoPassword}}\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('merchant login succeeds', () => pm.response.to.have.status(201));", "pm.environment.set('merchantToken', pm.response.json().accessToken);"] } }]
+        },
+        {
+          "name": "List merchant orders",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{merchantToken}}" }], "url": "{{baseUrl}}/orders/merchant" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('merchant orders return 200', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Accept order",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{merchantToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"ACCEPTED\"}" },
+            "url": "{{baseUrl}}/orders/{{orderId}}/status"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('merchant accepts pending order', () => pm.response.to.have.status(200));", "pm.test('status changed', () => pm.expect(pm.response.json().status).to.eql('ACCEPTED'));"] } }]
+        },
+        {
+          "name": "Read merchant order notification",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{merchantToken}}" }], "url": "{{baseUrl}}/notifications" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('merchant notifications return 200', () => pm.response.to.have.status(200));", "const notice = pm.response.json().find((entry) => entry.orderId === Number(pm.environment.get('orderId')) && !entry.readStatus);", "pm.test('new order notification is visible to merchant', () => pm.expect(notice).to.exist);", "if (notice) pm.environment.set('notificationId', notice.id);"] } }]
+        },
+        {
+          "name": "Mark merchant notification read",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{merchantToken}}" }], "url": "{{baseUrl}}/notifications/{{notificationId}}/read" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('notification can be marked read', () => pm.response.to.have.status(200));", "pm.test('read status is true', () => pm.expect(pm.response.json().readStatus).to.eql(true));"] } }]
+        },
+        {
+          "name": "Move accepted order to preparation",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{merchantToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"PREPARING\"}" },
+            "url": "{{baseUrl}}/orders/{{orderId}}/status"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('merchant starts preparation', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Delivery admin (requires provisioned account)",
+      "item": [
+        {
+          "name": "List delivery people",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/deliveries/people" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('admin can list delivery people', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "List ready orders",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/deliveries/available-orders" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('admin can list ready orders', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Assign delivery",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"orderId\":{{orderId}},\"deliveryPersonId\":{{deliveryPersonId}}}" },
+            "url": "{{baseUrl}}/deliveries"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('admin assigns the order', () => pm.response.to.have.status(201));", "pm.environment.set('deliveryId', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Courier starts delivery",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{deliveryToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"OUT_FOR_DELIVERY\"}" },
+            "url": "{{baseUrl}}/deliveries/{{deliveryId}}/status"
+          }
+        },
+        {
+          "name": "Courier confirms delivery and COD payment",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{deliveryToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"DELIVERED\"}" },
+            "url": "{{baseUrl}}/deliveries/{{deliveryId}}/status"
+          }
+        }
+      ]
+    }
+  ]
+}
