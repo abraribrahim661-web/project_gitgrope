@@ -39,3 +39,10 @@ export class OrderCancelledException extends Error {
     this.name = 'OrderCancelledException';
   }
 }
+
+export class DuplicateTransactionRefException extends Error {
+  constructor(message = 'A payment with this transaction reference already exists') {
+    super(message);
+    this.name = 'DuplicateTransactionRefException';
+  }
+}

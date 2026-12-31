@@ -1,17 +1,24 @@
-# Mersal Identity & JWT API (`FR-01`, `FR-02`, `NFR 4.2`)
+# توثيق API المصادقة والهوية (Identity & JWT)
 
-Base prefix: `/api`
+> المرجع الوظيفي: `FR-01`، `FR-02`، `NFR 4.2` في `Mersal_SRS.md`
+> البادئة العامة لجميع المسارات: `/api`
 
-## Token Architecture
-- **Access Token (JWT, `HS256`):** Short-lived (`15m` default), pinned with `iss` (`mersal-api`) and `aud` (`mersal-client`), sent via `Authorization: Bearer <accessToken>` and kept **in memory only** on the frontend.
-- **Refresh Token (Opaque CSPRNG):** Stored in PostgreSQL (`REFRESH_TOKEN`) as a **SHA-256 hash**, delivered via an `HttpOnly`, `SameSite=Lax`, `Path=/api/auth` cookie (`mersal_refresh_token`, `Secure` in production). Rotated on every refresh with **reuse detection** (replaying a revoked token revokes all active tokens for that account).
+## آلية الجلسات (Access Token + HttpOnly Refresh Cookie)
 
-## Endpoints
+- يُرجع الخادم **Access Token (JWT)** قصير العمر (`JWT_ACCESS_EXPIRES_IN`، افتراضياً `15m`) يُحفظ في ذاكرة تطبيق React فقط ويُرسل عبر الترويسة `Authorization: Bearer <accessToken>`.
+- يُحفظ **Refresh Token** طويل العمر (`JWT_REFRESH_EXPIRES_IN`، افتراضياً `7d`) مشفراً (`hash`) في جدول `REFRESH_TOKEN` ويُرسل للمتصفح عبر كوكي آمن:
+  - الاسم: `mersal_refresh_token`
+  - الخصائص: `HttpOnly`, `SameSite=Lax`, `Path=/api/auth`, `Secure` (يتحكم بها `COOKIE_SECURE` أو `NODE_ENV=production`)
+- عند استدعاء `/api/auth/refresh` يتم تدوير رمز التحديث وإلغاء الرمز السابق.
 
-### `POST /api/auth/register` (Public, rate-limited: 5 req / 60s)
-Registers a new **CUSTOMER** account (`FR-01`). Passing `accountType` or unknown fields is rejected (`400 Bad Request`). Phone numbers are normalized (Arabic-Indic digits converted; spaces, dashes, and parentheses stripped) and validated against `^\+?[0-9]{9,15}$`.
+---
 
-**Request body:**
+## نقاط النهاية (Endpoints)
+
+### 1. `POST /api/auth/register` (عام — حد الطلبات: 5 / دقيقة)
+ينشئ حساب **عميل (`CUSTOMER`)** فقط (`FR-01`). يرفض `ValidationPipe` أي حقول غير مسموحة (مثل تمرير `accountType`) برمز `400 Bad Request` لمنع تصعيد الصلاحيات.
+
+**جسم الطلب (Request Body):**
 ```json
 {
   "name": "أحمد علي",
@@ -20,19 +27,19 @@ Registers a new **CUSTOMER** account (`FR-01`). Passing `accountType` or unknown
   "password": "StrongPassword123"
 }
 ```
-*(Note: `email` is optional.)*
+*(ملاحظة: الحقل `email` اختياري.)*
 
-**Responses:**
-- `201 Created`: `{ "accessToken": "<jwt>", "account": { "id", "name", "phone", "email", "accountType", "createdAt" } }` + `Set-Cookie: mersal_refresh_token=...; HttpOnly`
-- `400 Bad Request`: Validation error or unexpected fields
-- `409 Conflict`: Phone or email already registered (handles both pre-check and concurrent Prisma `P2002` violations)
+**الاستجابات:**
+- `201 Created`: يضبط كوكي `mersal_refresh_token` ويُرجع `{ "accessToken": "<jwt>", "account": { "id", "name", "phone", "email", "accountType", "createdAt" } }`
+- `400 Bad Request`: خطأ تحقق أو وجود حقول غير مصرح بها
+- `409 Conflict`: رقم الهاتف أو البريد الإلكتروني مسجل مسبقاً
 
 ---
 
-### `POST /api/auth/login` (Public, rate-limited: 10 req / 60s)
-Logs in with **phone or email** + password (`FR-02`).
+### 2. `POST /api/auth/login` (عام — حد الطلبات: 10 / دقيقة)
+يسجّل الدخول باستخدام **رقم الهاتف أو البريد الإلكتروني** وكلمة المرور (`FR-02`).
 
-**Request body:**
+**جسم الطلب:**
 ```json
 {
   "identifier": "777123456",
@@ -40,44 +47,50 @@ Logs in with **phone or email** + password (`FR-02`).
 }
 ```
 
-**Responses:**
-- `200 OK`: `{ "accessToken": "<jwt>", "account": { "id", "name", "phone", "email", "accountType", "createdAt" } }` + `Set-Cookie: mersal_refresh_token=...; HttpOnly`
-- `401 Unauthorized`: Generic message (`بيانات تسجيل الدخول غير صحيحة`) for both unknown identifier and wrong password (constant-time bcrypt comparison prevents user enumeration)
+**الاستجابات:**
+- `200 OK`: يضبط كوكي التحديث ويُرجع `{ "accessToken": "<jwt>", "account": { ... } }`
+- `401 Unauthorized`: رسالة عامة (`بيانات تسجيل الدخول غير صحيحة`) لمنع كشف وجود الحساب
 
 ---
 
-### `POST /api/auth/refresh` (Public, rate-limited: 20 req / 60s)
-Reads `mersal_refresh_token` from cookies, validates it against the database, atomically rotates the token, and returns a fresh access token.
+### 3. `POST /api/auth/refresh` (عام — حد الطلبات: 20 / دقيقة)
+يجدّد الجلسة باستخدام كوكي `mersal_refresh_token` ويقوم بتدوير الرمز.
 
-**Responses:**
-- `200 OK`: `{ "accessToken": "<jwt>", "account": { "id", "name", "phone", "email", "accountType", "createdAt" } }` + rotated `Set-Cookie`
-- `401 Unauthorized`: Missing, invalid, expired, or revoked token (clears cookie; revokes all active tokens for the account if a revoked token is reused)
+**الاستجابات:**
+- `200 OK`: يضبط كوكي تحديث جديد ويُرجع `{ "accessToken": "<jwt>", "account": { ... } }`
+- `401 Unauthorized`: الكوكي مفقود أو منتهي الصلاحية أو ملغي (ويتم مسح الكوكي)
 
 ---
 
-### `POST /api/auth/logout` (Public, rate-limited: 20 req / 60s)
-Revokes the refresh token (if present) and clears the `mersal_refresh_token` cookie. Idempotent.
+### 4. `POST /api/auth/logout` (عام — حد الطلبات: 20 / دقيقة)
+يلغي رمز التحديث الحالي في قاعدة البيانات ويمسح كوكي `mersal_refresh_token`.
 
-**Responses:**
+**الاستجابة:**
 - `204 No Content`
 
 ---
 
-### `GET /api/auth/me` (Protected — `Authorization: Bearer <accessToken>`)
-Returns the authenticated user's public account profile (never includes `passwordHash`).
+### 5. `GET /api/auth/me` (محمي — `Authorization: Bearer <accessToken>`)
+يُرجع بيانات الحساب العام للمستخدم الحالي بدون `passwordHash`.
 
-**Responses:**
+**الاستجابات:**
 - `200 OK`: `{ "id", "name", "phone", "email", "accountType", "createdAt" }`
-- `401 Unauthorized`: Missing, invalid, or expired token
-- `404 Not Found`: Account no longer exists
+- `401 Unauthorized`: رمز الوصول مفقود أو غير صالح أو منتهي الصلاحية
+- `404 Not Found`: الحساب غير موجود
 
 ---
 
-### `GET /api/health` (Public)
-Health check returning `{ "status": "ok", "service": "mersal-backend" }`.
+### 6. `GET /api/health` (عام)
+فحص جاهزية الخادم، يُرجع:
+```json
+{ "status": "ok", "service": "mersal-backend" }
+```
 
-## Protecting Downstream Endpoints (Payment & Order Tracking)
-`ThrottlerGuard`, `JwtAuthGuard`, and `RolesGuard` are registered globally in `AppModule`. Routes are **protected by default** unless marked `@Public()`.
+---
+
+## حماية المسارات والأدوار (`RBAC`)
+
+الحراس `ThrottlerGuard` و`JwtAuthGuard` و`RolesGuard` مسجّلون عالمياً في `AppModule`. لذلك تكون **جميع المسارات محمية افتراضياً** ما لم تُوسم بـ `@Public()`.
 
 ```typescript
 @Roles(AccountType.MERCHANT, AccountType.DELIVERY_PERSON, AccountType.ADMIN)
@@ -87,22 +100,20 @@ updateStatus(@CurrentUser() user: AuthenticatedUser) {
 }
 ```
 
-## Setup & Tests
-```bash
-cd backend
-# Set DATABASE_URL in .env (and SEED_DEFAULT_PASSWORD to seed dev roles)
-npx prisma migrate dev --name init_identity
-npm run prisma:seed
-
-npm test
-npm run test:e2e
-npm run build
-```
-
-## JWT Claims
-Only minimal claims are included:
-- `sub`: `Account_ID` (positive integer)
+## محتوى JWT Claims
+يحتوي `accessToken` على أقل قدر ممكن من البيانات فقط (بدون كلمة المرور أو بيانات شخصية):
+- `sub`: معرف الحساب (`Account_ID`)
 - `accountType`: `CUSTOMER` | `MERCHANT` | `DELIVERY_PERSON` | `ADMIN`
-- `iss`: `mersal-api` (configurable via `JWT_ISSUER`)
-- `aud`: `mersal-client` (configurable via `JWT_AUDIENCE`)
+- `iss`: قيمة `JWT_ISSUER` (افتراضياً `mersal-api`)
+- `aud`: قيمة `JWT_AUDIENCE` (افتراضياً `mersal-client`)
 - `iat`, `exp`
+
+## متغيرات البيئة المطلوبة (`backend/.env`)
+| المتغير | الوصف | الافتراضي |
+| :--- | :--- | :--- |
+| `JWT_ACCESS_SECRET` | مفتاح التوقيع السري (**32 حرفاً على الأقل**، مطلوب عند الإقلاع) | — |
+| `JWT_ACCESS_EXPIRES_IN` | مدة صلاحية Access Token (مثال: `15m`, `1h`) | `15m` |
+| `JWT_REFRESH_EXPIRES_IN` | مدة صلاحية Refresh Token (مثال: `7d`) | `7d` |
+| `JWT_ISSUER` | مُصدِر الرمز | `mersal-api` |
+| `JWT_AUDIENCE` | الجهة المستفيدة من الرمز | `mersal-client` |
+| `COOKIE_SECURE` | تفعيل سمة `Secure` للكوكي | `true` في الإنتاج |

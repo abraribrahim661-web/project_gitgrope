@@ -3,6 +3,7 @@ import { AccountType } from '../../domain/enums/account-type.enum';
 import { PaymentMethod } from '../../domain/enums/payment-method.enum';
 import { PaymentStatus } from '../../domain/enums/payment-status.enum';
 import {
+  DuplicateTransactionRefException,
   OrderCancelledException,
   OrderNotFoundException,
   PaymentAccessDeniedException,
@@ -56,6 +57,14 @@ export class InitiatePaymentUseCase {
     const transactionRef =
       customRef ||
       `JEP-${order.id}-${randomBytes(4).toString('hex').toUpperCase()}`;
+
+    if (customRef) {
+      const existingPayment =
+        await this.paymentRepository.findByTransactionRef(customRef);
+      if (existingPayment) {
+        throw new DuplicateTransactionRefException();
+      }
+    }
 
     // Always use the server-stored order total; never trust a client-submitted amount.
     const providerResult = await this.paymentProvider.initiatePayment({

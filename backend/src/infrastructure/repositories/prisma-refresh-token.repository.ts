@@ -5,6 +5,7 @@ import {
   RefreshTokenRepository,
 } from '../../application/interfaces/refresh-token-repository.interface';
 import { RefreshToken } from '../../domain/entities/refresh-token.entity';
+import { InvalidRefreshTokenException } from '../../domain/exceptions/auth.exceptions';
 import { PrismaService } from '../database/prisma.service';
 
 @Injectable()
@@ -49,10 +50,22 @@ export class PrismaRefreshTokenRepository implements RefreshTokenRepository {
     nextToken: CreateRefreshTokenData,
   ): Promise<RefreshToken> {
     const created = await this.prisma.$transaction(async (tx) => {
-      await tx.refreshToken.updateMany({
+      const oldToken = await tx.refreshToken.findUnique({
+        where: { id: oldTokenId },
+      });
+
+      if (!oldToken || oldToken.revokedAt !== null) {
+        throw new InvalidRefreshTokenException();
+      }
+
+      const revoked = await tx.refreshToken.updateMany({
         where: { id: oldTokenId, revokedAt: null },
         data: { revokedAt },
       });
+
+      if (revoked.count !== 1) {
+        throw new InvalidRefreshTokenException();
+      }
 
       return tx.refreshToken.create({
         data: {

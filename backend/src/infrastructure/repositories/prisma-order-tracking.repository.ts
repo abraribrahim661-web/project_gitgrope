@@ -10,6 +10,7 @@ import { AccountType } from '../../domain/enums/account-type.enum';
 import { OrderStatus } from '../../domain/enums/order-status.enum';
 import { PaymentMethod } from '../../domain/enums/payment-method.enum';
 import { PaymentStatus } from '../../domain/enums/payment-status.enum';
+import { InvalidOrderTransitionException } from '../../domain/exceptions/payment-tracking.exceptions';
 import { PrismaService } from '../database/prisma.service';
 
 const ORDER_INCLUDE = {
@@ -72,6 +73,26 @@ export class PrismaOrderTrackingRepository implements OrderTrackingRepository {
     data: UpdateOrderStatusData,
   ): Promise<OrderTracking> {
     const updated = await this.prisma.$transaction(async (tx) => {
+      // Atomic conditional update guards against concurrent status transitions (e.g. accept vs cancel).
+      const result = await tx.customerOrder.updateMany({
+        where: {
+          id: data.orderId,
+          orderStatus: data.expectedCurrentStatus as PrismaOrderStatus,
+        },
+        data: {
+          orderStatus: data.nextStatus as PrismaOrderStatus,
+          ...(data.nextStatus === OrderStatus.CANCELLED
+            ? { rejectionReason: data.rejectionReason }
+            : {}),
+        },
+      });
+
+      if (result.count !== 1) {
+        throw new InvalidOrderTransitionException(
+          'تم تعديل حالة الطلب بالتزامن، يرجى تحديث الصفحة والمحاولة مجدداً',
+        );
+      }
+
       await tx.orderStatusHistory.create({
         data: {
           orderId: data.orderId,
@@ -81,14 +102,8 @@ export class PrismaOrderTrackingRepository implements OrderTrackingRepository {
         },
       });
 
-      return tx.customerOrder.update({
+      return tx.customerOrder.findUniqueOrThrow({
         where: { id: data.orderId },
-        data: {
-          orderStatus: data.nextStatus as PrismaOrderStatus,
-          ...(data.nextStatus === OrderStatus.CANCELLED
-            ? { rejectionReason: data.rejectionReason }
-            : {}),
-        },
         include: ORDER_INCLUDE,
       });
     });

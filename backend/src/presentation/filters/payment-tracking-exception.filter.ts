@@ -1,6 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from '@nestjs/common';
 import { Response } from 'express';
 import {
+  DuplicateTransactionRefException,
   InvalidOrderTransitionException,
   OrderCancelledException,
   OrderNotFoundException,
@@ -16,6 +17,7 @@ import {
   InvalidOrderTransitionException,
   PaymentAlreadyCompletedException,
   OrderCancelledException,
+  DuplicateTransactionRefException,
 )
 export class PaymentTrackingExceptionFilter implements ExceptionFilter {
   catch(exception: Error, host: ArgumentsHost): void {
@@ -39,6 +41,9 @@ export class PaymentTrackingExceptionFilter implements ExceptionFilter {
     } else if (exception instanceof OrderCancelledException) {
       status = HttpStatus.CONFLICT;
       message = 'لا يمكن تنفيذ عملية دفع لطلب ملغي أو مسلم مسبقاً';
+    } else if (exception instanceof DuplicateTransactionRefException) {
+      status = HttpStatus.CONFLICT;
+      message = 'رقم العملية المرجعي مستخدم مسبقاً، يرجى استخدام مرجع جديد أو تركه فارغاً';
     } else if (exception instanceof InvalidOrderTransitionException) {
       status = HttpStatus.BAD_REQUEST;
       message = exception.message;

@@ -6,6 +6,7 @@ export const ORDER_TRACKING_REPOSITORY = Symbol('ORDER_TRACKING_REPOSITORY');
 
 export interface UpdateOrderStatusData {
   orderId: number;
+  expectedCurrentStatus: OrderStatus;
   nextStatus: OrderStatus;
   note: string | null;
   rejectionReason: string | null;

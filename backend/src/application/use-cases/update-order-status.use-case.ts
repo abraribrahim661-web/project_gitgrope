@@ -77,6 +77,7 @@ export class UpdateOrderStatusUseCase {
 
     const updated = await this.orderRepository.updateStatusWithHistory({
       orderId: order.id,
+      expectedCurrentStatus: order.orderStatus,
       nextStatus: input.nextStatus,
       note,
       rejectionReason: reason,
